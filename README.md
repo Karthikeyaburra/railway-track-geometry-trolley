@@ -6,6 +6,17 @@ Pure **C11 + FreeRTOS (ESP-IDF v5.x)** firmware for an ESP32-based railway track
 
 ---
 
+## Field Deployment & Hardware Prototype
+
+Tested on live **Indian Railways Broad Gauge (1676 mm)** track:
+
+| KTR Linear Gauge Probe on Rail Head | Full Rail-to-Rail Trolley Assembly | Inside the Electronics Enclosure |
+| :---: | :---: | :---: |
+| ![KTR linear displacement probe contacting rail gauge face](docs/images/ktr_rail_gauge_probe.jpg) | ![Full track geometry trolley spanning Indian Railways broad gauge rails](docs/images/full_trolley_on_track.jpg) | ![ESP32, ADS1115 16-bit I2C ADC, and MPU6050 IMU inside enclosure](docs/images/electronics_enclosure.jpg) |
+| Spring-loaded KTR 0–25 mm linear displacement sensor contacting the inner rail gauge face while twin rollers ride the rail crown. | Complete rail-to-rail beam: KTR gauge probe (top rail), centered ESP32/ADS1115/MPU6050 enclosure, USB power pack, and rotary encoder measuring wheel (bottom rail). | ESP32 DevKit interfaced over shared 400 kHz I2C with the `ADS1115` 16-bit ADC+PGA and `MPU6050` 6-axis IMU inside a strain-relieved ABS enclosure. |
+
+---
+
 ## System & FreeRTOS Architecture
 
 ```mermaid
