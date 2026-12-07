@@ -75,5 +75,4 @@ idf.py set-target esp32
 idf.py menuconfig   # Toggle DEMO_SIM_MODE, Wi-Fi/Firebase credentials, checkpoint distance
 idf.py build flash monitor
 ```
-- **Interview / Bench Demo Mode (`CONFIG_TROLLEY_DEMO_SIM_MODE=y`, default):** Runs the complete dual-core FreeRTOS stack on a bare ESP32 with a synthetic banked-curve + rail-joint-shock + gauge-anomaly profile, printing batched JSON telemetry and live RTOS diagnostics (WCET, queue depth, stack high-water marks) over UART.
-- **Real Trolley Hardware Mode (`CONFIG_TROLLEY_DEMO_SIM_MODE=n`):** Connects to live `MPU6050`, `ADS1115`, `PCNT` rotary encoder, and Firebase RTDB over Wi-Fi.
+
