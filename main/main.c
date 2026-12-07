@@ -24,7 +24,7 @@
 
 static const char *TAG = "trolley_main";
 
-/* ===================== Static FreeRTOS Objects (Zero Heap Malloc) ===================== */
+/* ===================== Static Application FreeRTOS Objects ===================== */
 static StaticTask_t s_imu_tcb;
 static StackType_t  s_imu_stack[TASK_IMU_STACK_WORDS];
 static TaskHandle_t s_imu_task_handle = NULL;
@@ -294,7 +294,7 @@ void app_main(void)
 {
     ESP_LOGI(TAG, "=== Indian Railways Track Geometry Trolley (ESP-IDF + FreeRTOS) ===");
 
-    /* 1. Static telemetry queue (zero dynamic heap allocation) */
+    /* 1. Static application telemetry queue */
     s_telemetry_queue = xQueueCreateStatic(
         TELEMETRY_QUEUE_LEN,
         sizeof(track_sample_t),

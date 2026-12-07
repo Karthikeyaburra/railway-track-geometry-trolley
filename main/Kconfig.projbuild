@@ -13,9 +13,9 @@ menu "Indian Railways Track Geometry Trolley"
         bool "Enable Wi-Fi and Firebase RTDB upload"
         default n
         help
-            Enable Wi-Fi station mode and HTTPS batched upload to Firebase RTDB.
+            Enable Wi-Fi station mode and HTTPS JSON upload to Firebase RTDB.
             When disabled, the uploader task formats and logs the exact JSON
-            payload over UART for bench/interview demos.
+            payload over UART for local bench testing.
 
     config TROLLEY_WIFI_SSID
         string "Wi-Fi SSID"

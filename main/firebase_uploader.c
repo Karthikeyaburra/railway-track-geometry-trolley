@@ -161,7 +161,7 @@ esp_err_t firebase_uploader_send(const track_sample_t *sample)
     return (err != ESP_OK) ? err : ESP_FAIL;
 }
 
-#else /* UART bench/interview demo mode (no Wi-Fi required) */
+#else /* UART demo mode (no Wi-Fi required) */
 
 esp_err_t firebase_uploader_init(void)
 {

@@ -63,7 +63,7 @@ void track_sample_finalize(track_sample_t *sample);
 bool track_sample_verify(const track_sample_t *sample);
 
 /**
- * @brief Format a single batched JSON payload for Firebase RTDB upload.
+ * @brief Format a single JSON payload for Firebase RTDB upload.
  *
  * @return Number of bytes written (excluding NUL), or -1 on buffer overflow.
  */

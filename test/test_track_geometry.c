@@ -88,7 +88,7 @@ static void test_kalman_rejects_rail_joint_vibration_and_gyro_bias(void)
     ASSERT_NEAR(kf.bias_dps, 0.5f, 0.25f);
 }
 
-static void test_crc_and_batched_json_payload(void)
+static void test_crc_and_json_payload(void)
 {
     track_sample_t rec;
     memset(&rec, 0, sizeof(rec));
@@ -122,7 +122,7 @@ int main(void)
     test_ktr_linear_mapping_and_clamping();
     test_cant_calculation_and_alerts();
     test_kalman_rejects_rail_joint_vibration_and_gyro_bias();
-    test_crc_and_batched_json_payload();
+    test_crc_and_json_payload();
 
     printf("Host C tests complete: %d assertions, %d failed\n", s_tests_run, s_tests_failed);
     return (s_tests_failed == 0) ? EXIT_SUCCESS : EXIT_FAILURE;

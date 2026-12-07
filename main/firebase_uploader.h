@@ -17,7 +17,7 @@ esp_err_t firebase_uploader_init(void);
 bool firebase_uploader_is_online(void);
 
 /**
- * @brief Upload a single verified track_sample_t as one batched JSON POST/PUT
+ * @brief Upload a single verified track_sample_t as one JSON PUT
  *        to Firebase RTDB (/track_geometry/cp_<chainage_m>.json).
  *        In offline/demo mode, prints the exact JSON payload without blocking Core 1.
  */
