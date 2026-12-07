@@ -33,15 +33,20 @@ static int s_tests_failed = 0;
 
 static void test_ktr_linear_mapping_and_clamping(void)
 {
-    /* 0.0 V -> 32.5 mm ref offset -> 1676.0 mm nominal Broad Gauge */
+    /* 0.0 V -> 32.5 mm ref offset -> 1663.5 mm (-12.5 mm tight gauge) */
     const float d_min = track_ktr_voltage_to_distance_mm(0.0f);
     ASSERT_NEAR(d_min, 32.5f, 0.001f);
-    ASSERT_NEAR(track_compute_gauge_mm(d_min), 1676.0f, 0.01f);
+    ASSERT_NEAR(track_compute_gauge_mm(d_min), 1663.5f, 0.01f);
 
-    /* 2.0 V (half stroke = 12.5 mm) -> 45.0 mm -> 1688.5 mm */
+    /* 2.0 V (mid-stroke = 12.5 mm) -> 45.0 mm -> 1676.0 mm nominal Broad Gauge */
     const float d_mid = track_ktr_voltage_to_distance_mm(2.0f);
     ASSERT_NEAR(d_mid, 45.0f, 0.001f);
-    ASSERT_NEAR(track_compute_gauge_mm(d_mid), 1688.5f, 0.01f);
+    ASSERT_NEAR(track_compute_gauge_mm(d_mid), 1676.0f, 0.01f);
+
+    /* 4.0 V (full stroke = 25.0 mm) -> 57.5 mm -> 1688.5 mm (+12.5 mm wide gauge) */
+    const float d_max = track_ktr_voltage_to_distance_mm(4.0f);
+    ASSERT_NEAR(d_max, 57.5f, 0.001f);
+    ASSERT_NEAR(track_compute_gauge_mm(d_max), 1688.5f, 0.01f);
 
     /* Out-of-range voltages must clamp cleanly to [0, 25] mm stroke */
     ASSERT_NEAR(track_ktr_voltage_to_distance_mm(-0.5f), 32.5f, 0.001f);
@@ -50,16 +55,17 @@ static void test_ktr_linear_mapping_and_clamping(void)
 
 static void test_cant_calculation_and_alerts(void)
 {
-    /* 1676 mm * sin(4.5 deg) = 131.49 mm (within 165 mm max cant limit) */
+    /* (1676 + 74) mm center-to-center * sin(4.5 deg) = 137.30 mm (within 165 mm limit) */
     const float cant_curve = track_compute_cant_mm(1676.0f, 4.5f);
-    ASSERT_NEAR(cant_curve, 131.49f, 0.2f);
+    ASSERT_NEAR(cant_curve, 137.30f, 0.2f);
     ASSERT_TRUE(track_evaluate_alerts(1676.0f, cant_curve) == TRACK_FLAG_NONE);
 
-    /* Gauge widening +18 mm -> triggers TRACK_FLAG_GAUGE_ALERT */
-    ASSERT_TRUE((track_evaluate_alerts(1694.0f, 40.0f) & TRACK_FLAG_GAUGE_ALERT) != 0U);
+    /* Tight gauge (-8 mm) and wide gauge (+12 mm) both trigger TRACK_FLAG_GAUGE_ALERT */
+    ASSERT_TRUE((track_evaluate_alerts(1668.0f, 40.0f) & TRACK_FLAG_GAUGE_ALERT) != 0U);
+    ASSERT_TRUE((track_evaluate_alerts(1688.0f, 40.0f) & TRACK_FLAG_GAUGE_ALERT) != 0U);
 
     /* Excessive cant (> 165 mm) -> triggers TRACK_FLAG_CANT_ALERT */
-    const float cant_high = track_compute_cant_mm(1676.0f, 6.0f); /* ~175.2 mm */
+    const float cant_high = track_compute_cant_mm(1676.0f, 6.0f); /* ~182.93 mm */
     ASSERT_TRUE((track_evaluate_alerts(1676.0f, cant_high) & TRACK_FLAG_CANT_ALERT) != 0U);
 }
 

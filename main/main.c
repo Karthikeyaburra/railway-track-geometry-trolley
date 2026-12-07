@@ -198,8 +198,8 @@ static void geometry_sample_task(void *arg)
         rec.chainage_m  = sim_chainage_m;
         rec.flags      |= TRACK_FLAG_SIMULATED;
 
-        /* Nominal 0.0 V -> 1676 mm; inject a gauge-widening anomaly on checkpoint #4 */
-        ktr_v = (seq_num == 4U) ? 2.88f : 0.48f;
+        /* Nominal 2.0 V (mid-stroke) -> 1676 mm; inject a gauge-widening anomaly on checkpoint #4 */
+        ktr_v = (seq_num == 4U) ? 3.84f : 2.00f;
 #else
         rec.chainage_m = encoder_distance_get_chainage_m();
         esp_err_t adc_err = ads1115_read_averaged_volts(KTR_ADS_CHANNEL, KTR_NUM_SAMPLES, &ktr_v);
@@ -245,7 +245,9 @@ static void cloud_upload_task(void *arg)
             } else {
                 s_upload_err_count++;
                 /* Re-queue at front on transient offline error and back off 2 s */
-                (void)xQueueSendToFront(s_telemetry_queue, &pending, 0);
+                if (xQueueSendToFront(s_telemetry_queue, &pending, 0) != pdTRUE) {
+                    s_queue_drops++;
+                }
                 vTaskDelay(pdMS_TO_TICKS(2000));
             }
         }

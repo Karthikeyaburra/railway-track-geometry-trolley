@@ -9,9 +9,8 @@ CONFIG_ESP_TASK_WDT_EN=y
 CONFIG_ESP_TASK_WDT_TIMEOUT_S=5
 CONFIG_ESP_TASK_WDT_PANIC=y
 
-# Low-power Wi-Fi modem sleep between 500 m telemetry bursts
+# Low-power Wi-Fi modem sleep between 500 m checkpoint uploads
 CONFIG_ESP_WIFI_STA_DISCONNECTED_PM_ENABLE=y
-CONFIG_PM_ENABLE=y
 
 # Compiler strictness & log level
 CONFIG_LOG_DEFAULT_LEVEL_INFO=y

@@ -6,6 +6,7 @@
 #include <string.h>
 
 #if CONFIG_TROLLEY_WIFI_ENABLED
+#include "esp_crt_bundle.h"
 #include "esp_event.h"
 #include "esp_http_client.h"
 #include "esp_netif.h"
@@ -134,9 +135,10 @@ esp_err_t firebase_uploader_send(const track_sample_t *sample)
     }
 
     const esp_http_client_config_t http_cfg = {
-        .url        = url,
-        .method     = HTTP_METHOD_PUT,
-        .timeout_ms = 3000,
+        .url               = url,
+        .method            = HTTP_METHOD_PUT,
+        .timeout_ms        = 3000,
+        .crt_bundle_attach = esp_crt_bundle_attach,
     };
     esp_http_client_handle_t client = esp_http_client_init(&http_cfg);
     if (client == NULL) {

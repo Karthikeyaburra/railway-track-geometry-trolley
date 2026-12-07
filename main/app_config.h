@@ -29,11 +29,14 @@
 #define ENCODER_GLITCH_NS        1000U    /* Hardware PCNT glitch filter (1 us) */
 
 /* ===================== KTR Linear Sensor & Track Constants ===================== */
-/* Indian Railways Broad Gauge nominal distance = 1676.0 mm */
+/* Indian Railways Broad Gauge: 1676.0 mm inner gauge, ~74.0 mm railhead width
+ * -> ~1750.0 mm railhead center-to-center baseline used for cant (IRPWM).
+ * Nominal 1676.0 mm sits at KTR mid-stroke (12.5 mm), giving 1663.5..1688.5 mm (+/-12.5 mm). */
 #define TRACK_NOMINAL_GAUGE_MM   1676.0f
-#define TRACK_GAUGE_BASE_MM      1643.5f  /* Mechanical fixture offset + KTR reference */
+#define TRACK_RAILHEAD_WIDTH_MM  74.0f
+#define TRACK_GAUGE_BASE_MM      1631.0f  /* 1676.0 - (32.5 ref offset + 12.5 mid-stroke) */
 
-#define KTR_ADS_CHANNEL          0U       /* ADS1115 AIN0 (single-ended) */
+#define KTR_ADS_CHANNEL          0U       /* ADS1115 AIN0 (single-ended, ~15-bit usable positive span) */
 #define KTR_NUM_SAMPLES          10U      /* Multi-sample average per checkpoint */
 #define KTR_VOLTAGE_MIN_V        0.0f
 #define KTR_VOLTAGE_MAX_V        4.0f
@@ -43,8 +46,8 @@
 #define KTR_MIN_PROTRUSION_MM    0.5f
 #define KTR_REF_OFFSET_MM        (KTR_HEAD_LENGTH_MM + KTR_MIN_PROTRUSION_MM)
 
-/* Indian Railways Broad Gauge maintenance alert thresholds (illustrative) */
-#define GAUGE_TOLERANCE_POS_MM   15.0f
+/* Broad Gauge maintenance alert thresholds (relative to 1676.0 mm nominal) */
+#define GAUGE_TOLERANCE_POS_MM   10.0f
 #define GAUGE_TOLERANCE_NEG_MM   (-6.0f)
 #define CANT_MAX_LIMIT_MM        165.0f
 

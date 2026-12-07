@@ -39,8 +39,10 @@ float track_compute_gauge_mm(float ktr_distance_mm)
 
 float track_compute_cant_mm(float gauge_mm, float roll_deg)
 {
+    /* Indian Railways cant uses railhead center-to-center spacing (~1750 mm for BG) */
+    const float center_to_center_mm = gauge_mm + TRACK_RAILHEAD_WIDTH_MM;
     const float roll_rad = roll_deg * (float)(M_PI / 180.0);
-    return gauge_mm * sinf(roll_rad);
+    return center_to_center_mm * sinf(roll_rad);
 }
 
 uint8_t track_evaluate_alerts(float gauge_mm, float cant_mm)

@@ -63,26 +63,27 @@ esp_err_t mpu6050_init(void)
     }
 
     /* Wake device, select PLL with X-axis gyro clock reference */
-    err  = mpu_write_reg_locked(MPU_REG_PWR_MGMT_1, 0x01U);
-    /* DLPF_CFG = 3 -> 44 Hz accel / 42 Hz gyro bandwidth (rejects rail joint buzz) */
-    err |= mpu_write_reg_locked(MPU_REG_CONFIG, 0x03U);
-    /* Sample Rate = 1000 Hz / (1 + 9) = 100 Hz */
-    err |= mpu_write_reg_locked(MPU_REG_SMPLRT_DIV, 0x09U);
-    /* Gyro full-scale = +/-500 deg/s (FS_SEL = 1) */
-    err |= mpu_write_reg_locked(MPU_REG_GYRO_CONFIG, 0x08U);
-    /* Accel full-scale = +/-4 g (AFS_SEL = 1) for shock headroom */
-    err |= mpu_write_reg_locked(MPU_REG_ACCEL_CONFIG, 0x08U);
-    /* INT_RD_CLEAR = 1 (clear interrupt flag on any read) */
-    err |= mpu_write_reg_locked(MPU_REG_INT_PIN_CFG, 0x10U);
-    /* Enable DATA_RDY_EN interrupt */
-    err |= mpu_write_reg_locked(MPU_REG_INT_ENABLE, 0x01U);
+    static const uint8_t init_seq[][2] = {
+        { MPU_REG_PWR_MGMT_1,   0x01U }, /* Wake + X-gyro PLL */
+        { MPU_REG_CONFIG,       0x03U }, /* DLPF 42 Hz (vibration rejection) */
+        { MPU_REG_SMPLRT_DIV,   0x09U }, /* 1000 Hz / (1 + 9) = 100 Hz */
+        { MPU_REG_GYRO_CONFIG,  0x08U }, /* +/-500 deg/s */
+        { MPU_REG_ACCEL_CONFIG, 0x08U }, /* +/-4 g */
+        { MPU_REG_INT_PIN_CFG,  0x10U }, /* Clear INT on any read */
+        { MPU_REG_INT_ENABLE,   0x01U }, /* DATA_RDY_EN */
+    };
+
+    for (size_t i = 0; i < (sizeof(init_seq) / sizeof(init_seq[0])); i++) {
+        err = mpu_write_reg_locked(init_seq[i][0], init_seq[i][1]);
+        if (err != ESP_OK) {
+            i2c_bus_unlock();
+            return err;
+        }
+    }
 
     i2c_bus_unlock();
-
-    if (err == ESP_OK) {
-        ESP_LOGI(TAG, "MPU6050 ready (100 Hz, DLPF 42 Hz, +/-4g, +/-500 dps)");
-    }
-    return err;
+    ESP_LOGI(TAG, "MPU6050 ready (100 Hz, DLPF 42 Hz, +/-4g, +/-500 dps)");
+    return ESP_OK;
 }
 
 esp_err_t mpu6050_read_sample(mpu6050_sample_t *out)

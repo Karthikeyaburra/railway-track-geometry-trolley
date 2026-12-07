@@ -37,6 +37,13 @@ static bool IRAM_ATTR pcnt_on_reach_isr(pcnt_unit_handle_t unit,
             s_meters_accum = 0U;
             vTaskNotifyGiveFromISR(s_notify_task, &hp_task_woken);
         }
+    } else if (edata->watch_point_value < 0) {
+        if (s_total_meters > 0U) {
+            s_total_meters--;
+        }
+        if (s_meters_accum > 0U) {
+            s_meters_accum--;
+        }
     }
 
     return (hp_task_woken == pdTRUE);
@@ -95,20 +102,33 @@ esp_err_t encoder_distance_init(TaskHandle_t notify_task, uint32_t checkpoint_m)
         return err;
     }
 
-    err  = pcnt_channel_set_edge_action(chan_a, PCNT_CHANNEL_EDGE_ACTION_DECREASE,
-                                        PCNT_CHANNEL_EDGE_ACTION_INCREASE);
-    err |= pcnt_channel_set_level_action(chan_a, PCNT_CHANNEL_LEVEL_ACTION_KEEP,
-                                         PCNT_CHANNEL_LEVEL_ACTION_INVERSE);
-    err |= pcnt_channel_set_edge_action(chan_b, PCNT_CHANNEL_EDGE_ACTION_INCREASE,
-                                        PCNT_CHANNEL_EDGE_ACTION_DECREASE);
-    err |= pcnt_channel_set_level_action(chan_b, PCNT_CHANNEL_LEVEL_ACTION_KEEP,
-                                         PCNT_CHANNEL_LEVEL_ACTION_INVERSE);
+    err = pcnt_channel_set_edge_action(chan_a, PCNT_CHANNEL_EDGE_ACTION_DECREASE,
+                                       PCNT_CHANNEL_EDGE_ACTION_INCREASE);
+    if (err != ESP_OK) {
+        return err;
+    }
+    err = pcnt_channel_set_level_action(chan_a, PCNT_CHANNEL_LEVEL_ACTION_KEEP,
+                                        PCNT_CHANNEL_LEVEL_ACTION_INVERSE);
+    if (err != ESP_OK) {
+        return err;
+    }
+    err = pcnt_channel_set_edge_action(chan_b, PCNT_CHANNEL_EDGE_ACTION_INCREASE,
+                                       PCNT_CHANNEL_EDGE_ACTION_DECREASE);
+    if (err != ESP_OK) {
+        return err;
+    }
+    err = pcnt_channel_set_level_action(chan_b, PCNT_CHANNEL_LEVEL_ACTION_KEEP,
+                                        PCNT_CHANNEL_LEVEL_ACTION_INVERSE);
     if (err != ESP_OK) {
         return err;
     }
 
-    /* Watchpoint fires & auto-clears counter at every 1.0 m of forward travel */
+    /* Watchpoints fire & auto-clear at +1.0 m (forward) and -1.0 m (reverse) */
     err = pcnt_unit_add_watch_point(s_pcnt_unit, counts_per_meter);
+    if (err != ESP_OK) {
+        return err;
+    }
+    err = pcnt_unit_add_watch_point(s_pcnt_unit, -counts_per_meter);
     if (err != ESP_OK) {
         return err;
     }
@@ -121,15 +141,22 @@ esp_err_t encoder_distance_init(TaskHandle_t notify_task, uint32_t checkpoint_m)
         return err;
     }
 
-    err  = pcnt_unit_enable(s_pcnt_unit);
-    err |= pcnt_unit_clear_count(s_pcnt_unit);
-    err |= pcnt_unit_start(s_pcnt_unit);
-
-    if (err == ESP_OK) {
-        ESP_LOGI(TAG, "Hardware PCNT quadrature ready (A=%d, B=%d, %d counts/m, checkpoint=%lu m)",
-                 PIN_ENC_CH_A, PIN_ENC_CH_B, counts_per_meter, (unsigned long)checkpoint_m);
+    err = pcnt_unit_enable(s_pcnt_unit);
+    if (err != ESP_OK) {
+        return err;
     }
-    return err;
+    err = pcnt_unit_clear_count(s_pcnt_unit);
+    if (err != ESP_OK) {
+        return err;
+    }
+    err = pcnt_unit_start(s_pcnt_unit);
+    if (err != ESP_OK) {
+        return err;
+    }
+
+    ESP_LOGI(TAG, "Hardware PCNT quadrature ready (A=%d, B=%d, %d counts/m, checkpoint=%lu m)",
+             PIN_ENC_CH_A, PIN_ENC_CH_B, counts_per_meter, (unsigned long)checkpoint_m);
+    return ESP_OK;
 }
 
 uint32_t encoder_distance_get_chainage_m(void)
