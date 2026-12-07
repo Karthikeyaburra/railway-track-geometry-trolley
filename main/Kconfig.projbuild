@@ -1,0 +1,45 @@
+menu "Indian Railways Track Geometry Trolley"
+
+    config TROLLEY_DEMO_SIM_MODE
+        bool "Enable Demo Simulation Mode (synthetic rail profile, no physical sensors required)"
+        default y
+        help
+            When enabled, runs the exact same FreeRTOS tasks, Kalman filter,
+            queues, watchdog, and diagnostics using a synthetic railway track
+            profile (tangent, superelevated curve, vibration spikes, gauge delta).
+            Disable when running on the physical trolley hardware.
+
+    config TROLLEY_WIFI_ENABLED
+        bool "Enable Wi-Fi and Firebase RTDB upload"
+        default n
+        help
+            Enable Wi-Fi station mode and HTTPS batched upload to Firebase RTDB.
+            When disabled, the uploader task formats and logs the exact JSON
+            payload over UART for bench/interview demos.
+
+    config TROLLEY_WIFI_SSID
+        string "Wi-Fi SSID"
+        default "YOUR_SSID"
+        depends on TROLLEY_WIFI_ENABLED
+
+    config TROLLEY_WIFI_PASSWORD
+        string "Wi-Fi Password"
+        default "YOUR_PASSWORD"
+        depends on TROLLEY_WIFI_ENABLED
+
+    config TROLLEY_FIREBASE_URL
+        string "Firebase RTDB base URL (without trailing slash)"
+        default "https://your-project-default-rtdb.firebaseio.com"
+        depends on TROLLEY_WIFI_ENABLED
+
+    config TROLLEY_FIREBASE_AUTH_TOKEN
+        string "Firebase RTDB auth/secret token (optional)"
+        default ""
+        depends on TROLLEY_WIFI_ENABLED
+
+    config TROLLEY_CHECKPOINT_METERS
+        int "Distance checkpoint interval in meters (500 m for field, 5 m for quick demo)"
+        default 500
+        range 1 5000
+
+endmenu

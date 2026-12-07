@@ -1,0 +1,29 @@
+name: ESP-IDF & Host C Firmware CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  host-unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build & Run Pure-C11 Host Tests (-Wall -Wextra -Werror -Wconversion)
+        run: |
+          cmake -S test -B build_test
+          cmake --build build_test
+          ctest --test-dir build_test --output-on-failure
+
+  esp-idf-build:
+    runs-on: ubuntu-latest
+    container:
+      image: espressif/idf:v5.3.2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build ESP32 FreeRTOS Firmware (Demo Mode)
+        run: |
+          idf.py set-target esp32
+          idf.py build
+          idf.py size

@@ -1,0 +1,17 @@
+# FreeRTOS deterministic 1 kHz tick + static allocation + stack overflow safety
+CONFIG_FREERTOS_HZ=1000
+CONFIG_FREERTOS_SUPPORT_STATIC_ALLOCATION=y
+CONFIG_FREERTOS_CHECK_STACKOVERFLOW_CANARY=y
+CONFIG_FREERTOS_GENERATE_RUN_TIME_STATS=y
+
+# Hardware Task Watchdog (5s timeout, panic on hang)
+CONFIG_ESP_TASK_WDT_EN=y
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=5
+CONFIG_ESP_TASK_WDT_PANIC=y
+
+# Low-power Wi-Fi modem sleep between 500 m telemetry bursts
+CONFIG_ESP_WIFI_STA_DISCONNECTED_PM_ENABLE=y
+CONFIG_PM_ENABLE=y
+
+# Compiler strictness & log level
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y
