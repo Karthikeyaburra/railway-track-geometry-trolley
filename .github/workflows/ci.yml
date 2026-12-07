@@ -22,8 +22,20 @@ jobs:
       image: espressif/idf:v5.3.2
     steps:
       - uses: actions/checkout@v4
-      - name: Build ESP32 FreeRTOS Firmware (Demo Mode)
+      - name: Build ESP32 Firmware (Demo Mode)
+        shell: bash
         run: |
+          source /opt/esp/idf/export.sh
+          idf.py set-target esp32
+          idf.py build
+          idf.py size
+      - name: Build ESP32 Firmware (Hardware + Wi-Fi/Firebase Mode)
+        shell: bash
+        run: |
+          source /opt/esp/idf/export.sh
+          idf.py fullclean
+          printf '\nCONFIG_TROLLEY_DEMO_SIM_MODE=n\nCONFIG_TROLLEY_WIFI_ENABLED=y\n' >> sdkconfig.defaults
+          rm -f sdkconfig
           idf.py set-target esp32
           idf.py build
           idf.py size
