@@ -19,8 +19,9 @@
 #define ADS1115_I2C_ADDR         0x48U
 
 /* ===================== Rotary Encoder Calibration ===================== */
-/* Example trolley wheel: 200 mm diameter -> circumference = 0.6283185 m */
-#define WHEEL_DIAMETER_M         0.200f
+/* Standard encoder measuring wheel: ~63.66 mm diameter -> 200 mm circumference (5 rev/m)
+ * With 600 PPR x 4x quadrature = 2400 counts/rev -> 12,000 counts/m (< 32,767 PCNT 16-bit max) */
+#define WHEEL_DIAMETER_M         0.063662f
 #define WHEEL_CIRCUMFERENCE_M    (3.14159265f * WHEEL_DIAMETER_M)
 #define ENCODER_PPR              600U     /* Pulses per revolution */
 #define ENCODER_QUAD_MULTIPLIER  4U       /* 4x quadrature decoding in PCNT */
